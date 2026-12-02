@@ -1,0 +1,98 @@
+
+services:
+  # 1. Servidor Web y Proxy Inverso
+  web_nginx:
+    image: nginx:1.27-alpine
+    container_name: srv_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/html:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - node_api
+    networks:
+      - red_interna
+
+  # 2. Servidor de Aplicaciones Node.js
+  node_api:
+    build:
+      context: ./node-api
+      dockerfile: Dockerfile
+    container_name: srv_node_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    networks:
+      - red_interna
+
+  # 3. Base de Datos Relacional PostgreSQL
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: srv_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_data_vol:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - red_interna
+
+  # 4. Administrador Gráfico pgAdmin 4
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: srv_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data_vol:/var/lib/pgadmin
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    networks:
+      - red_interna
+
+  # 5. Entorno de Ciencia de Datos Jupyter Lab
+  jupyter_lab:
+    image: jupyter/scipy-notebook:latest
+    container_name: srv_jupyter
+    restart: unless-stopped
+    environment:
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN}
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./jupyter/notebooks:/home/jovyan/work
+    command: start-notebook.sh --NotebookApp.token=${JUPYTER_TOKEN}
+    networks:
+      - red_interna
+
+networks:
+  red_interna:
+    driver: bridge
+    name: red_infraestructura_lab
+
+volumes:
+  pg_data_vol:
+    name: vol_postgres_datos
+  pgadmin_data_vol:
+    name: vol_pgadmin_config

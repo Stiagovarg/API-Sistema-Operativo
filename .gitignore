@@ -1,0 +1,10 @@
+cp .env .env.example
+sed -i 's/ClaveSegura2026!/CAMBIAR_CLAVE/g; s/AdminPg2026!/CAMBIAR_CLAVE/g' .env.example
+
+cat << 'EOF' > .gitignore
+.env
+node-api/node_modules/
+postgres-data/
+jupyter/notebooks/.ipynb_checkpoints/
+*.log
+EOF

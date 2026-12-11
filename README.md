@@ -1,10 +1,14 @@
-#API manejo de sistemas
+
 
 # Entorno Multicontenedor de Infraestructura y Desarrollo
 
 > **Laboratorio de Sistemas Operativos y Arquitectura de Software**  
 > Despliegue orquestado sobre **Docker** en entorno **Ubuntu Nativo**, integrando servidor web, proxy inverso, API REST, base de d# API-Sistema-Operativoatos relacional, administración gráfica y análisis interactivo.
 
+> INTEGRANTES
+> Santiago grajales cardozo - 202559791;
+> John Freddy hurtado valencia - 202559863;
+> Santiago alfonso vargas espitia - 202559962;
 ---
 
 ##  Descripción General
